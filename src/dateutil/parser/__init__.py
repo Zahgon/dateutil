@@ -28,8 +28,7 @@ def __deprecated_private_func(f):
 
     @wraps(f)
     def deprecated_func(*args, **kwargs):
-        warnings.warn(msg, DeprecationWarning)
-        return f(*args, **kwargs)
+        pass
 
     return deprecated_func
 

@@ -223,12 +223,7 @@ class _resultbase(object):
             setattr(self, attr, None)
 
     def _repr(self, classname):
-        l = []
-        for attr in self.__slots__:
-            value = getattr(self, attr)
-            if value is not None:
-                l.append("%s=%s" % (attr, repr(value)))
-        return "%s(%s)" % (classname, ", ".join(l))
+        pass
 
     def __len__(self):
         return (sum(getattr(self, attr) is not None
@@ -401,15 +396,15 @@ class _ymd(list):
 
     @property
     def has_year(self):
-        return self.ystridx is not None
+        pass
 
     @property
     def has_month(self):
-        return self.mstridx is not None
+        pass
 
     @property
     def has_day(self):
-        return self.dstridx is not None
+        pass
 
     def could_be_day(self, value):
         if self.has_day:

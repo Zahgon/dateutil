@@ -16,18 +16,7 @@ def tzname_in_python2(namefunc):
     tzname() API changed in Python 3. It used to return bytes, but was changed
     to unicode strings
     """
-    if PY2:
-        @wraps(namefunc)
-        def adjust_encoding(*args, **kwargs):
-            name = namefunc(*args, **kwargs)
-            if name is not None:
-                name = name.encode()
-
-            return name
-
-        return adjust_encoding
-    else:
-        return namefunc
+    pass
 
 
 # The following is adapted from Alexander Belopolsky's tz library
@@ -97,7 +86,7 @@ else:
 
         @property
         def fold(self):
-            return 1
+            pass
 
     def enfold(dt, fold=1):
         """
@@ -134,16 +123,7 @@ def _validate_fromutc_inputs(f):
     The CPython version of ``fromutc`` checks that the input is a ``datetime``
     object and that ``self`` is attached as its ``tzinfo``.
     """
-    @wraps(f)
-    def fromutc(self, dt):
-        if not isinstance(dt, datetime):
-            raise TypeError("fromutc() requires a datetime argument")
-        if dt.tzinfo is not self:
-            raise ValueError("dt.tzinfo is not self")
-
-        return f(self, dt)
-
-    return fromutc
+    pass
 
 
 class _tzinfo(tzinfo):
@@ -193,13 +173,7 @@ class _tzinfo(tzinfo):
             :class:`datetime.tzinfo` attached, otherwise the calculation may
             fail.
         """
-        if self.is_ambiguous(dt_wall):
-            delta_wall = dt_wall - dt_utc
-            _fold = int(delta_wall == (dt_utc.utcoffset() - dt_utc.dst()))
-        else:
-            _fold = 0
-
-        return _fold
+        pass
 
     def _fold(self, dt):
         return getattr(dt, 'fold', 0)
@@ -217,29 +191,7 @@ class _tzinfo(tzinfo):
         :param dt:
             A timezone-aware :class:`datetime.datetime` object.
         """
-
-        # Re-implement the algorithm from Python's datetime.py
-        dtoff = dt.utcoffset()
-        if dtoff is None:
-            raise ValueError("fromutc() requires a non-None utcoffset() "
-                             "result")
-
-        # The original datetime.py code assumes that `dst()` defaults to
-        # zero during ambiguous times. PEP 495 inverts this presumption, so
-        # for pre-PEP 495 versions of python, we need to tweak the algorithm.
-        dtdst = dt.dst()
-        if dtdst is None:
-            raise ValueError("fromutc() requires a non-None dst() result")
-        delta = dtoff - dtdst
-
-        dt += delta
-        # Set fold=1 so we can default to being in the fold for
-        # ambiguous dates.
-        dtdst = enfold(dt, fold=1).dst()
-        if dtdst is None:
-            raise ValueError("fromutc(): dt.dst gave inconsistent "
-                             "results; cannot convert")
-        return dt + dtdst
+        pass
 
     @_validate_fromutc_inputs
     def fromutc(self, dt):
@@ -255,13 +207,7 @@ class _tzinfo(tzinfo):
         :param dt:
             A timezone-aware :class:`datetime.datetime` object.
         """
-        dt_wall = self._fromutc(dt)
-
-        # Calculate the fold status given the two datetimes.
-        _fold = self._fold_status(dt, dt_wall)
-
-        # Set the default fold value for ambiguous dates
-        return enfold(dt_wall, fold=_fold)
+        pass
 
 
 class tzrangebase(_tzinfo):
@@ -300,14 +246,7 @@ class tzrangebase(_tzinfo):
             return self._std_offset
 
     def dst(self, dt):
-        isdst = self._isdst(dt)
-
-        if isdst is None:
-            return None
-        elif isdst:
-            return self._dst_base_offset
-        else:
-            return ZERO
+        pass
 
     @tzname_in_python2
     def tzname(self, dt):
@@ -318,36 +257,7 @@ class tzrangebase(_tzinfo):
 
     def fromutc(self, dt):
         """ Given a datetime in UTC, return local time """
-        if not isinstance(dt, datetime):
-            raise TypeError("fromutc() requires a datetime argument")
-
-        if dt.tzinfo is not self:
-            raise ValueError("dt.tzinfo is not self")
-
-        # Get transitions - if there are none, fixed offset
-        transitions = self.transitions(dt.year)
-        if transitions is None:
-            return dt + self.utcoffset(dt)
-
-        # Get the transition times in UTC
-        dston, dstoff = transitions
-
-        dston -= self._std_offset
-        dstoff -= self._std_offset
-
-        utc_transitions = (dston, dstoff)
-        dt_utc = dt.replace(tzinfo=None)
-
-        isdst = self._naive_isdst(dt_utc, utc_transitions)
-
-        if isdst:
-            dt_wall = dt + self._dst_offset
-        else:
-            dt_wall = dt + self._std_offset
-
-        _fold = int(not isdst and self.is_ambiguous(dt_wall))
-
-        return enfold(dt_wall, fold=_fold)
+        pass
 
     def is_ambiguous(self, dt):
         """
@@ -406,7 +316,7 @@ class tzrangebase(_tzinfo):
 
     @property
     def _dst_base_offset(self):
-        return self._dst_offset - self._std_offset
+        pass
 
     __hash__ = None
 

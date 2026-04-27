@@ -75,7 +75,7 @@ class tzutc(datetime.tzinfo):
         return ZERO
 
     def dst(self, dt):
-        return ZERO
+        pass
 
     @tzname_in_python2
     def tzname(self, dt):
@@ -103,7 +103,7 @@ class tzutc(datetime.tzinfo):
         Fast track version of fromutc() returns the original ``dt`` object for
         any valid :py:class:`datetime.datetime` object.
         """
-        return dt
+        pass
 
     def __eq__(self, other):
         if not isinstance(other, (tzutc, tzoffset)):
@@ -155,7 +155,7 @@ class tzoffset(datetime.tzinfo):
         return self._offset
 
     def dst(self, dt):
-        return ZERO
+        pass
 
     @tzname_in_python2
     def tzname(self, dt):
@@ -163,7 +163,7 @@ class tzoffset(datetime.tzinfo):
 
     @_validate_fromutc_inputs
     def fromutc(self, dt):
-        return dt + self._offset
+        pass
 
     def is_ambiguous(self, dt):
         """
@@ -225,13 +225,7 @@ class tzlocal(_tzinfo):
             return self._std_offset
 
     def dst(self, dt):
-        if dt is None and self._hasdst:
-            return None
-
-        if self._isdst(dt):
-            return self._dst_offset - self._std_offset
-        else:
-            return ZERO
+        pass
 
     @tzname_in_python2
     def tzname(self, dt):
@@ -758,23 +752,7 @@ class tzfile(_tzinfo):
             Returns a :py:class:`datetime.datetime` object representing the
             wall time in ``self``'s time zone.
         """
-        # These isinstance checks are in datetime.tzinfo, so we'll preserve
-        # them, even if we don't care about duck typing.
-        if not isinstance(dt, datetime.datetime):
-            raise TypeError("fromutc() requires a datetime argument")
-
-        if dt.tzinfo is not self:
-            raise ValueError("dt.tzinfo is not self")
-
-        # First treat UTC as wall time and get the transition we're in.
-        idx = self._find_last_transition(dt, in_utc=True)
-        tti = self._get_ttinfo(idx)
-
-        dt_out = dt + datetime.timedelta(seconds=tti.offset)
-
-        fold = self.is_ambiguous(dt_out, idx=idx)
-
-        return enfold(dt_out, fold=int(fold))
+        pass
 
     def is_ambiguous(self, dt, idx=None):
         """
@@ -828,20 +806,7 @@ class tzfile(_tzinfo):
         return self._find_ttinfo(dt).delta
 
     def dst(self, dt):
-        if dt is None:
-            return None
-
-        if not self._ttinfo_dst:
-            return ZERO
-
-        tti = self._find_ttinfo(dt)
-
-        if not tti.isdst:
-            return ZERO
-
-        # The documentation says that utcoffset()-dst() must
-        # be constant for every dt.
-        return tti.dstoffset
+        pass
 
     @tzname_in_python2
     def tzname(self, dt):
@@ -1030,7 +995,7 @@ class tzrange(tzrangebase):
 
     @property
     def _dst_base_offset(self):
-        return self._dst_base_offset_
+        pass
 
 
 @six.add_metaclass(_TzStrFactory)
@@ -1234,11 +1199,7 @@ class _tzicalvtz(_tzinfo):
         return self._find_comp(dt).tzoffsetto
 
     def dst(self, dt):
-        comp = self._find_comp(dt)
-        if comp.isdst:
-            return comp.tzoffsetdiff
-        else:
-            return ZERO
+        pass
 
     @tzname_in_python2
     def tzname(self, dt):
@@ -1282,7 +1243,7 @@ class tzical(object):
         """
         Retrieves the available time zones as a list.
         """
-        return list(self._vtz.keys())
+        pass
 
     def get(self, tzid=None):
         """
@@ -1577,15 +1538,10 @@ def __get_gettz():
             return rv
 
         def set_cache_size(self, size):
-            with self._cache_lock:
-                self.__strong_cache_size = size
-                while len(self.__strong_cache) > size:
-                    self.__strong_cache.popitem(last=False)
+            pass
 
         def cache_clear(self):
-            with self._cache_lock:
-                self.__instances = weakref.WeakValueDictionary()
-                self.__strong_cache.clear()
+            pass
 
         @staticmethod
         def nocache(name=None):
@@ -1734,30 +1690,7 @@ def datetime_ambiguous(dt, tz=None):
 
     .. versionadded:: 2.6.0
     """
-    if tz is None:
-        if dt.tzinfo is None:
-            raise ValueError('Datetime is naive and no time zone provided.')
-
-        tz = dt.tzinfo
-
-    # If a time zone defines its own "is_ambiguous" function, we'll use that.
-    is_ambiguous_fn = getattr(tz, 'is_ambiguous', None)
-    if is_ambiguous_fn is not None:
-        try:
-            return tz.is_ambiguous(dt)
-        except Exception:
-            pass
-
-    # If it doesn't come out and tell us it's ambiguous, we'll just check if
-    # the fold attribute has any effect on this particular date and time.
-    dt = dt.replace(tzinfo=tz)
-    wall_0 = enfold(dt, fold=0)
-    wall_1 = enfold(dt, fold=1)
-
-    same_offset = wall_0.utcoffset() == wall_1.utcoffset()
-    same_dst = wall_0.dst() == wall_1.dst()
-
-    return not (same_offset and same_dst)
+    pass
 
 
 def resolve_imaginary(dt):
@@ -1796,14 +1729,7 @@ def resolve_imaginary(dt):
 
     .. versionadded:: 2.7.0
     """
-    if dt.tzinfo is not None and not datetime_exists(dt):
-
-        curr_offset = (dt + datetime.timedelta(hours=24)).utcoffset()
-        old_offset = (dt - datetime.timedelta(hours=24)).utcoffset()
-
-        dt += curr_offset - old_offset
-
-    return dt
+    pass
 
 
 def _datetime_to_timestamp(dt):
